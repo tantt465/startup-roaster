@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>创业对线机 — 你的点子能活几天？</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0a0a0a;
+            --surface: #141414;
+            --surface-hover: #1a1a1a;
+            --border: #222;
+            --text: #e0e0e0;
+            --text-dim: #666;
+            --accent: #ff4444;
+            --accent-glow: rgba(255, 68, 68, 0.15);
+            --user-accent: #4488ff;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 640px;
+            width: 100%;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 60px 0 30px;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff4444, #ff8800);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        /* Chat Area */
+        #chat-area {
+            flex: 1;
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.ai { flex-direction: row; }
+        .message.user { flex-direction: row-reverse; }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .message.ai .avatar {
+            background: var(--accent-glow);
+            border: 1px solid var(--accent);
+        }
+
+        .message.user .avatar {
+            background: rgba(68, 136, 255, 0.15);
+            border: 1px solid var(--user-accent);
+        }
+
+        .bubble {
+            padding: 14px 18px;
+            border-radius: 16px;
+            max-width: 85%;
+            line-height: 1.7;
+            font-size: 0.95rem;
+            white-space: pre-wrap;
+        }
+
+        .message.ai .bubble {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-top-left-radius: 4px;
+        }
+
+        .message.user .bubble {
+            background: rgba(68, 136, 255, 0.1);
+            border: 1px solid rgba(68, 136, 255, 0.2);
+            border-top-right-radius: 4px;
+        }
+
+        /* Input Area */
+        .input-area {
+            position: sticky;
+            bottom: 0;
+            padding: 20px 0 40px;
+            background: linear-gradient(transparent, var(--bg) 20%);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 6px;
+            transition: border-color 0.2s;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        #user-input {
+            flex: 1;
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1rem;
+            font-family: inherit;
+            padding: 10px 14px;
+            outline: none;
+            resize: none;
+            min-height: 44px;
+            max-height: 120px;
+        }
+
+        #user-input::placeholder {
+            color: var(--text-dim);
+        }
+
+        #send-btn {
+            background: var(--accent);
+            border: none;
+            color: white;
+            font-weight: 700;
+            padding: 10px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-family: inherit;
+            transition: all 0.2s;
+            align-self: flex-end;
+        }
+
+        #send-btn:hover { background: #ff5555; transform: scale(1.02); }
+        #send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+        /* Loading */
+        .loading-dots {
+            display: inline-flex;
+            gap: 4px;
+        }
+        .loading-dots span {
+            width: 6px; height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: bounce 1.2s infinite;
+        }
+        .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-8px); }
+        }
+
+        /* Welcome state */
+        .welcome {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-dim);
+        }
+
+        .welcome .big-emoji {
+            font-size: 3.5rem;
+            margin-bottom: 16px;
+        }
+
+        .welcome h2 {
+            color: var(--text);
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+        }
+
+        .examples {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .example-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            padding: 12px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-family: inherit;
+            text-align: left;
+            transition: all 0.2s;
+        }
+
+        .example-btn:hover {
+            border-color: var(--accent);
+            color: var(--text);
+            background: var(--surface-hover);
+        }
+
+        footer {
+            text-align: center;
+            padding: 10px;
+            color: var(--text-dim);
+            font-size: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔥 创业对线机</h1>
+            <p>把你的创业点子扔过来，看它能扛几轮</p>
+        </header>
+
+        <div id="chat-area">
+            <div class="welcome" id="welcome">
+                <div class="big-emoji">🎯</div>
+                <h2>说出你的创业点子</h2>
+                <p>我会用最毒舌的方式告诉你它会怎么死</p>
+                <p style="margin-top:4px;">然后你来反驳我——如果你能的话</p>
+                <div class="examples">
+                    <button class="example-btn" onclick="useExample(this)">我想做一个 AI 帮人写周报的工具，卖给打工人</button>
+                    <button class="example-btn" onclick="useExample(this)">我打算用小红书卖跨境电商的财务分析表格</button>
+                    <button class="example-btn" onclick="useExample(this)">做一个宠物社交 App，狗和狗交朋友</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <div class="input-wrapper">
+                <textarea id="user-input" placeholder="输入你的创业点子，或者反驳我的观点..." rows="1"
+                    onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();sendMessage();}"></textarea>
+                <button id="send-btn" onclick="sendMessage()">开火 🔥</button>
+            </div>
+        </div>
+
+        <footer>AI 创业对线机 — 不提供投资建议，只提供清醒</footer>
+    </div>
+
+    <script>
+        const chatArea = document.getElementById('chat-area');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const welcome = document.getElementById('welcome');
+
+        let conversationHistory = [];
+        let isFirstMessage = true;
+
+        function useExample(btn) {
+            userInput.value = btn.textContent;
+            sendMessage();
+        }
+
+        function addMessage(role, content) {
+            if (welcome) welcome.remove();
+
+            const div = document.createElement('div');
+            div.className = `message ${role}`;
+            div.innerHTML = `
+                <div class="avatar">${role === 'ai' ? '🔥' : '💡'}</div>
+                <div class="bubble">${content}</div>
+            `;
+            chatArea.appendChild(div);
+            div.scrollIntoView({ behavior: 'smooth', block: 'end' });
+            return div;
+        }
+
+        function addLoading() {
+            const div = document.createElement('div');
+            div.className = 'message ai';
+            div.id = 'loading-msg';
+            div.innerHTML = `
+                <div class="avatar">🔥</div>
+                <div class="bubble">
+                    <div class="loading-dots"><span></span><span></span><span></span></div>
+                </div>
+            `;
+            chatArea.appendChild(div);
+            div.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        }
+
+        function removeLoading() {
+            const el = document.getElementById('loading-msg');
+            if (el) el.remove();
+        }
+
+        async function sendMessage() {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            userInput.value = '';
+            sendBtn.disabled = true;
+
+            if (isFirstMessage) {
+                sendBtn.textContent = '反驳 💪';
+                isFirstMessage = false;
+            }
+
+            addMessage('user', text);
+            conversationHistory.push({ role: 'user', content: text });
+
+            addLoading();
+
+            try {
+                const res = await fetch('/api/roast', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ messages: conversationHistory })
+                });
+
+                const data = await res.json();
+                removeLoading();
+
+                if (data.error) {
+                    addMessage('ai', `出错了: ${data.error}`);
+                } else {
+                    addMessage('ai', data.reply);
+                    conversationHistory.push({ role: 'assistant', content: data.reply });
+                }
+            } catch (err) {
+                removeLoading();
+                addMessage('ai', `网络错误，请检查后端是否运行中。`);
+            }
+
+            sendBtn.disabled = false;
+            userInput.focus();
+        }
+
+        // Auto-resize textarea
+        userInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+    </script>
+</body>
+</html>
